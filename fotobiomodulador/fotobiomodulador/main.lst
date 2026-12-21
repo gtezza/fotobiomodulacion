@@ -1,0 +1,1432 @@
+CCS PCM C Compiler, Version 4.130, 59972               18-dic.-26 12:19
+
+               Filename: C:\Documentos\fotomodulación\fotobiomodulador\fotobiomodulador\main.lst
+
+               ROM used: 1299 words (63%)
+                         Largest free fragment is 749
+               RAM used: 28 (12%) at main() level
+                         45 (20%) worst case
+               Stack:    7 worst case (6 in main + 1 for interrupts)
+
+*
+0000:  MOVLW  04
+0001:  MOVWF  0A
+0002:  GOTO   4B4
+0003:  NOP
+0004:  MOVWF  7F
+0005:  SWAPF  03,W
+0006:  CLRF   03
+0007:  MOVWF  21
+0008:  MOVF   7F,W
+0009:  MOVWF  20
+000A:  MOVF   0A,W
+000B:  MOVWF  27
+000C:  CLRF   0A
+000D:  SWAPF  20,F
+000E:  MOVF   04,W
+000F:  MOVWF  22
+0010:  MOVF   77,W
+0011:  MOVWF  23
+0012:  MOVF   78,W
+0013:  MOVWF  24
+0014:  MOVF   79,W
+0015:  MOVWF  25
+0016:  MOVF   7A,W
+0017:  MOVWF  26
+0018:  BCF    03.7
+0019:  BCF    03.5
+001A:  MOVLW  8C
+001B:  MOVWF  04
+001C:  BTFSS  00.0
+001D:  GOTO   020
+001E:  BTFSC  0C.0
+001F:  GOTO   0B5
+0020:  MOVF   22,W
+0021:  MOVWF  04
+0022:  MOVF   23,W
+0023:  MOVWF  77
+0024:  MOVF   24,W
+0025:  MOVWF  78
+0026:  MOVF   25,W
+0027:  MOVWF  79
+0028:  MOVF   26,W
+0029:  MOVWF  7A
+002A:  MOVF   27,W
+002B:  MOVWF  0A
+002C:  SWAPF  21,W
+002D:  MOVWF  03
+002E:  SWAPF  7F,F
+002F:  SWAPF  7F,W
+0030:  RETFIE
+.................... #include <main.h> 
+.................... #include <16F628A.h> 
+.................... //////// Standard Header file for the PIC16F628A device //////////////// 
+.................... #device PIC16F628A 
+.................... #list 
+....................  
+....................  
+.................... #FUSES NOWDT                    //No Watch Dog Timer 
+.................... #FUSES PUT                      //Power Up Timer 
+.................... #FUSES INTRC_IO                 //Internal RC Osc, no CLKOUT 
+.................... #FUSES NOMCLR                   //Master Clear pin used for I/O 
+.................... #FUSES NOLVP                    //No low voltage prgming, B3(PIC16) or B5(PIC18) used for I/O 
+....................  
+.................... #use delay(int=4000000) 
+*
+00DA:  MOVLW  40
+00DB:  MOVWF  04
+00DC:  BCF    03.7
+00DD:  MOVF   00,W
+00DE:  BTFSC  03.2
+00DF:  GOTO   0EE
+00E0:  MOVLW  01
+00E1:  MOVWF  78
+00E2:  CLRF   77
+00E3:  DECFSZ 77,F
+00E4:  GOTO   0E3
+00E5:  DECFSZ 78,F
+00E6:  GOTO   0E2
+00E7:  MOVLW  4A
+00E8:  MOVWF  77
+00E9:  DECFSZ 77,F
+00EA:  GOTO   0E9
+00EB:  GOTO   0EC
+00EC:  DECFSZ 00,F
+00ED:  GOTO   0E0
+00EE:  RETURN
+....................  
+....................  
+....................  
+.................... //definición de pines usados por DISPLAY 
+.................... #define LCD_DB4   PIN_B4 
+.................... #define LCD_DB5   PIN_B5 
+.................... #define LCD_DB6   PIN_B6 
+.................... #define LCD_DB7   PIN_B7 
+.................... #define LCD_RS    PIN_B1 
+.................... #define LCD_RW    PIN_A5 
+.................... #define LCD_E     PIN_B0 
+.................... #include "flex_lcd.c" 
+.................... // flex_lcd.c  
+....................  
+....................  // These pins are for the Microchip PicDem2-Plus board,  
+....................  // which is what I used to test the driver.  Change these  
+....................  // pins to fit your own board.  
+....................  
+....................  //#define LCD_DB4   PIN_B0  
+....................  //#define LCD_DB5   PIN_B1  
+....................  //#define LCD_DB6   PIN_B2  
+.................... // #define LCD_DB7   PIN_B3  
+....................  
+.................... // #define LCD_E     PIN_B5  
+....................  //#define LCD_RS    PIN_B4  
+....................  //#define LCD_RW    PIN_A2  
+....................  
+....................  // If you only want a 6-pin interface to your LCD, then  
+....................  // connect the R/W pin on the LCD to ground, and comment  
+....................  // out the following line.  
+....................  
+....................  // #define USE_LCD_RW   1       
+....................  
+....................  //========================================  
+....................  
+....................  #define lcd_type 2        // 0=5x7, 1=5x10, 2=2 lines  
+....................  #define lcd_line_two 0x40 // LCD RAM address for the 2nd line  
+....................  
+....................  
+....................  int8 const LCD_INIT_STRING[4] =  
+....................  {  
+....................   0x20 | (lcd_type << 2), // Func set: 4-bit, 2 lines, 5x8 dots  
+....................   0xc,                    // Display on  
+....................   1,                      // Clear display  
+....................   6                       // Increment cursor  
+....................   };  
+....................                                 
+....................  
+....................  //-------------------------------------  
+....................  void lcd_send_nibble(int8 nibble)  
+....................  {  
+....................  // Note:  !! converts an integer expression  
+....................  // to a boolean (1 or 0).  
+....................   output_bit(LCD_DB4, !!(nibble & 1));  
+00EF:  BTFSC  47.0
+00F0:  GOTO   0F3
+00F1:  BCF    06.4
+00F2:  GOTO   0F4
+00F3:  BSF    06.4
+00F4:  BSF    03.5
+00F5:  BCF    06.4
+....................   output_bit(LCD_DB5, !!(nibble & 2));   
+00F6:  BCF    03.5
+00F7:  BTFSC  47.1
+00F8:  GOTO   0FB
+00F9:  BCF    06.5
+00FA:  GOTO   0FC
+00FB:  BSF    06.5
+00FC:  BSF    03.5
+00FD:  BCF    06.5
+....................   output_bit(LCD_DB6, !!(nibble & 4));     
+00FE:  BCF    03.5
+00FF:  BTFSC  47.2
+0100:  GOTO   103
+0101:  BCF    06.6
+0102:  GOTO   104
+0103:  BSF    06.6
+0104:  BSF    03.5
+0105:  BCF    06.6
+....................   output_bit(LCD_DB7, !!(nibble & 8));     
+0106:  BCF    03.5
+0107:  BTFSC  47.3
+0108:  GOTO   10B
+0109:  BCF    06.7
+010A:  GOTO   10C
+010B:  BSF    06.7
+010C:  BSF    03.5
+010D:  BCF    06.7
+....................  
+....................   delay_cycles(1);  
+010E:  NOP
+....................   output_high(LCD_E);  
+010F:  BCF    06.0
+0110:  BCF    03.5
+0111:  BSF    06.0
+....................   delay_us(2);  
+0112:  GOTO   113
+....................   output_low(LCD_E);  
+0113:  BSF    03.5
+0114:  BCF    06.0
+0115:  BCF    03.5
+0116:  BCF    06.0
+....................  }  
+0117:  RETURN
+....................  
+....................  //-----------------------------------  
+....................  // This sub-routine is only called by lcd_read_byte().  
+....................  // It's not a stand-alone routine.  For example, the  
+....................  // R/W signal is set high by lcd_read_byte() before  
+....................  // this routine is called.       
+....................  
+....................  #ifdef USE_LCD_RW  
+....................  int8 lcd_read_nibble(void)  
+....................  {  
+....................  int8 retval;  
+....................  // Create bit variables so that we can easily set  
+....................  // individual bits in the retval variable.  
+....................  #bit retval_0 = retval.0  
+....................  #bit retval_1 = retval.1  
+....................  #bit retval_2 = retval.2  
+....................  #bit retval_3 = retval.3  
+....................  
+....................  retval = 0;  
+....................       
+....................  output_high(LCD_E);  
+....................  delay_cycles(1);  
+....................  
+....................  retval_0 = input(LCD_DB4);  
+....................  retval_1 = input(LCD_DB5);  
+....................  retval_2 = input(LCD_DB6);  
+....................  retval_3 = input(LCD_DB7);  
+....................     
+....................  output_low(LCD_E);  
+....................       
+....................  return(retval);     
+....................  }     
+....................  #endif  
+....................  
+....................  //---------------------------------------  
+....................  // Read a byte from the LCD and return it.  
+....................  
+....................  #ifdef USE_LCD_RW  
+....................  int8 lcd_read_byte(void)  
+....................  {  
+....................  int8 low;  
+....................  int8 high;  
+....................  
+....................  output_high(LCD_RW);  
+....................  delay_cycles(1);  
+....................  
+....................  high = lcd_read_nibble();  
+....................  
+....................  low = lcd_read_nibble();  
+....................  
+....................  return( (high<<4) | low);  
+....................  }  
+....................  #endif  
+....................  
+....................  //----------------------------------------  
+....................  // Send a byte to the LCD.  
+....................  void lcd_send_byte(int8 address, int8 n)  
+....................  {  
+....................  output_low(LCD_RS);  
+0118:  BSF    03.5
+0119:  BCF    06.1
+011A:  BCF    03.5
+011B:  BCF    06.1
+....................  
+....................  #ifdef USE_LCD_RW  
+....................  while(bit_test(lcd_read_byte(),7)) ;  
+....................  #else  
+....................  delay_us(60);   
+011C:  MOVLW  13
+011D:  MOVWF  77
+011E:  DECFSZ 77,F
+011F:  GOTO   11E
+0120:  GOTO   121
+....................  #endif  
+....................  
+....................  if(address)  
+0121:  MOVF   44,F
+0122:  BTFSC  03.2
+0123:  GOTO   129
+....................     output_high(LCD_RS);  
+0124:  BSF    03.5
+0125:  BCF    06.1
+0126:  BCF    03.5
+0127:  BSF    06.1
+....................  else  
+0128:  GOTO   12D
+....................     output_low(LCD_RS);  
+0129:  BSF    03.5
+012A:  BCF    06.1
+012B:  BCF    03.5
+012C:  BCF    06.1
+....................         
+....................   delay_cycles(1);  
+012D:  NOP
+....................  
+....................  #ifdef USE_LCD_RW  
+....................  output_low(LCD_RW);  
+....................  delay_cycles(1);  
+....................  #endif  
+....................  
+....................  output_low(LCD_E);  
+012E:  BSF    03.5
+012F:  BCF    06.0
+0130:  BCF    03.5
+0131:  BCF    06.0
+....................  
+....................  lcd_send_nibble(n >> 4);  
+0132:  SWAPF  45,W
+0133:  MOVWF  46
+0134:  MOVLW  0F
+0135:  ANDWF  46,F
+0136:  MOVF   46,W
+0137:  MOVWF  47
+0138:  CALL   0EF
+....................  lcd_send_nibble(n & 0xf);  
+0139:  MOVF   45,W
+013A:  ANDLW  0F
+013B:  MOVWF  46
+013C:  MOVWF  47
+013D:  CALL   0EF
+....................  }  
+013E:  RETURN
+....................  
+....................  //----------------------------  
+....................  void lcd_init(void)  
+....................  {  
+....................  int8 i;  
+....................  
+....................  output_low(LCD_RS);  
+013F:  BSF    03.5
+0140:  BCF    06.1
+0141:  BCF    03.5
+0142:  BCF    06.1
+....................  
+....................  #ifdef USE_LCD_RW  
+....................  output_low(LCD_RW);  
+....................  #endif  
+....................  
+....................  output_low(LCD_E);  
+0143:  BSF    03.5
+0144:  BCF    06.0
+0145:  BCF    03.5
+0146:  BCF    06.0
+....................  
+....................  delay_ms(15);  
+0147:  MOVLW  0F
+0148:  MOVWF  40
+0149:  CALL   0DA
+....................  
+....................  for(i=0 ;i < 3; i++)  
+014A:  CLRF   36
+014B:  MOVF   36,W
+014C:  SUBLW  02
+014D:  BTFSS  03.0
+014E:  GOTO   157
+....................     {  
+....................      lcd_send_nibble(0x03);  
+014F:  MOVLW  03
+0150:  MOVWF  47
+0151:  CALL   0EF
+....................      delay_ms(5);  
+0152:  MOVLW  05
+0153:  MOVWF  40
+0154:  CALL   0DA
+....................     }  
+0155:  INCF   36,F
+0156:  GOTO   14B
+....................  
+....................  lcd_send_nibble(0x02);  
+0157:  MOVLW  02
+0158:  MOVWF  47
+0159:  CALL   0EF
+....................  
+....................  for(i=0; i < sizeof(LCD_INIT_STRING); i++)  
+015A:  CLRF   36
+015B:  MOVF   36,W
+015C:  SUBLW  03
+015D:  BTFSS  03.0
+015E:  GOTO   16B
+....................     {  
+....................      lcd_send_byte(0, LCD_INIT_STRING[i]);  
+015F:  MOVF   36,W
+0160:  CALL   031
+0161:  MOVWF  37
+0162:  CLRF   44
+0163:  MOVF   37,W
+0164:  MOVWF  45
+0165:  CALL   118
+....................       
+....................      // If the R/W signal is not used, then  
+....................      // the busy bit can't be polled.  One of  
+....................      // the init commands takes longer than  
+....................      // the hard-coded delay of 60 us, so in  
+....................      // that case, lets just do a 5 ms delay  
+....................      // after all four of them.  
+....................      #ifndef USE_LCD_RW  
+....................      delay_ms(5);  
+0166:  MOVLW  05
+0167:  MOVWF  40
+0168:  CALL   0DA
+....................      #endif  
+....................     }  
+0169:  INCF   36,F
+016A:  GOTO   15B
+....................  
+....................  }  
+016B:  GOTO   4FC (RETURN)
+....................  
+....................  //----------------------------  
+....................  
+....................  void lcd_gotoxy(int8 x, int8 y)  
+....................  {  
+....................  int8 address;  
+....................  
+....................  if(y != 1)  
+016C:  DECFSZ 41,W
+016D:  GOTO   16F
+016E:  GOTO   172
+....................     address = lcd_line_two;  
+016F:  MOVLW  40
+0170:  MOVWF  42
+....................  else  
+0171:  GOTO   173
+....................     address=0;  
+0172:  CLRF   42
+....................  
+....................  address += x-1;  
+0173:  MOVLW  01
+0174:  SUBWF  40,W
+0175:  ADDWF  42,F
+....................  lcd_send_byte(0, 0x80 | address);  
+0176:  MOVF   42,W
+0177:  IORLW  80
+0178:  MOVWF  43
+0179:  CLRF   44
+017A:  MOVF   43,W
+017B:  MOVWF  45
+017C:  CALL   118
+....................  }  
+017D:  RETURN
+....................  
+....................  //-----------------------------  
+....................  void lcd_putc(char c)  
+....................  {  
+....................   switch(c)  
+....................     {  
+017E:  MOVF   3F,W
+017F:  XORLW  0C
+0180:  BTFSC  03.2
+0181:  GOTO   189
+0182:  XORLW  06
+0183:  BTFSC  03.2
+0184:  GOTO   191
+0185:  XORLW  02
+0186:  BTFSC  03.2
+0187:  GOTO   197
+0188:  GOTO   19C
+....................      case '\f':  
+....................        lcd_send_byte(0,1);  
+0189:  CLRF   44
+018A:  MOVLW  01
+018B:  MOVWF  45
+018C:  CALL   118
+....................        delay_ms(2);  
+018D:  MOVLW  02
+018E:  MOVWF  40
+018F:  CALL   0DA
+....................        break;  
+0190:  GOTO   1A2
+....................       
+....................      case '\n':  
+....................         lcd_gotoxy(1,2);  
+0191:  MOVLW  01
+0192:  MOVWF  40
+0193:  MOVLW  02
+0194:  MOVWF  41
+0195:  CALL   16C
+....................         break;  
+0196:  GOTO   1A2
+....................       
+....................      case '\b':  
+....................         lcd_send_byte(0,0x10);  
+0197:  CLRF   44
+0198:  MOVLW  10
+0199:  MOVWF  45
+019A:  CALL   118
+....................         break;  
+019B:  GOTO   1A2
+....................       
+....................      default:  
+....................         lcd_send_byte(1,c);  
+019C:  MOVLW  01
+019D:  MOVWF  44
+019E:  MOVF   3F,W
+019F:  MOVWF  45
+01A0:  CALL   118
+....................         break;  
+01A1:  GOTO   1A2
+....................     }  
+....................  }  
+01A2:  RETURN
+....................  
+....................  //------------------------------  
+....................  #ifdef USE_LCD_RW  
+....................  char lcd_getc(int8 x, int8 y)  
+....................  {  
+....................  char value;  
+....................  
+....................  lcd_gotoxy(x,y);  
+....................  
+....................  // Wait until busy flag is low.  
+....................  while(bit_test(lcd_read_byte(),7));   
+....................  
+....................  output_high(LCD_RS);  
+....................  value = lcd_read_byte();  
+....................  output_low(lcd_RS);  
+....................  
+....................  return(value);  
+....................  }  
+....................  #endif  
+....................   
+....................  
+....................  
+.................... //definiciones de los pines usados por el teclado, el PWM y la frecuencia de salida 
+.................... #define UP PIN_A0 
+.................... #define DN PIN_A1 
+.................... #define SELEC PIN_A3 
+.................... #define ON_OFF PIN_A2 
+.................... #define BUZZER PIN_A7 
+.................... #define OSC PIN_B2 
+.................... #define PWM PIN_B3 
+.................... #define DUTYCICLE 316 //80% el DC incrementa cada 3.96, el 50% corresponde al valor 198 del DC  
+.................... //constantes 
+.................... #define TMAX 240 
+.................... #define FMAX 4 
+.................... //variables del sistema 
+.................... signed long tiempo=0; 
+.................... unsigned char segundos=0; 
+.................... signed char param=0; 
+.................... signed char freq=0; 
+.................... int1 f_on=0, f_display=0, f_reset_timer=0,f_buzzer=0; 
+.................... unsigned char frecuencia[5]={5,10,50,100,142}; 
+*
+04C9:  MOVLW  05
+04CA:  MOVWF  2E
+04CB:  MOVLW  0A
+04CC:  MOVWF  2F
+04CD:  MOVLW  32
+04CE:  MOVWF  30
+04CF:  MOVLW  64
+04D0:  MOVWF  31
+04D1:  MOVLW  8E
+04D2:  MOVWF  32
+.................... unsigned int div=0; 
+.................... unsigned long miliseg=0; 
+.................... //Funciones auxiliares 
+.................... void display_initial(void); 
+.................... void keyb(void); 
+.................... void display(void); 
+.................... void control(void); 
+.................... void lcd_cls(void); 
+.................... void gen_pulse(void); 
+.................... //Función de interrupción del RTR 
+.................... /* 
+.................... Usamos el TIMER 1 como MOTOR del RTR: se desborda cada 524ms lo cual asigna la base de tiempo 
+.................... para incrementar una variable DIV la cual permite incrementar las variables SEGUNDOS 
+.................... */ 
+.................... #int_TIMER1 
+.................... void  TIMER1_isr(void) 
+.................... { 
+....................    div++; 
+*
+00B5:  INCF   33,F
+....................    f_buzzer=!f_buzzer; 
+00B6:  MOVLW  08
+00B7:  XORWF  2D,F
+....................    if(div>1) 
+00B8:  MOVF   33,W
+00B9:  SUBLW  01
+00BA:  BTFSC  03.0
+00BB:  GOTO   0D7
+....................    { 
+....................       div=0; 
+00BC:  CLRF   33
+....................       f_display=1; 
+00BD:  BSF    2D.1
+....................       segundos++; 
+00BE:  INCF   2A,F
+....................       if(segundos>=tiempo) 
+00BF:  BTFSC  29.7
+00C0:  GOTO   0C8
+00C1:  MOVF   29,F
+00C2:  BTFSS  03.2
+00C3:  GOTO   0D7
+00C4:  MOVF   28,W
+00C5:  SUBWF  2A,W
+00C6:  BTFSS  03.0
+00C7:  GOTO   0D7
+....................       { 
+....................         f_on=0; 
+00C8:  BCF    2D.0
+....................         set_pwm1_duty((int16)0); 
+00C9:  CLRF   15
+00CA:  MOVF   17,W
+00CB:  ANDLW  CF
+00CC:  MOVWF  17
+....................         output_low(PWM);  
+00CD:  BSF    03.5
+00CE:  BCF    06.3
+00CF:  BCF    03.5
+00D0:  BCF    06.3
+....................         f_reset_timer=1; 
+00D1:  BSF    2D.2
+....................         f_buzzer=0; 
+00D2:  BCF    2D.3
+....................         output_low(BUZZER); 
+00D3:  BSF    03.5
+00D4:  BCF    05.7
+00D5:  BCF    03.5
+00D6:  BCF    05.7
+....................       } 
+....................    } 
+....................  } 
+....................  
+....................  
+....................  
+00D7:  BCF    0C.0
+00D8:  BCF    0A.3
+00D9:  GOTO   020
+.................... void main() 
+.................... { 
+*
+04B4:  CLRF   04
+04B5:  BCF    03.7
+04B6:  MOVLW  1F
+04B7:  ANDWF  03,F
+04B8:  BSF    03.5
+04B9:  BSF    0E.3
+04BA:  BCF    03.5
+04BB:  CLRF   29
+04BC:  CLRF   28
+04BD:  CLRF   2A
+04BE:  CLRF   2B
+04BF:  CLRF   2C
+04C0:  BCF    2D.0
+04C1:  BCF    2D.1
+04C2:  BCF    2D.2
+04C3:  BCF    2D.3
+04C4:  CLRF   33
+04C5:  CLRF   35
+04C6:  CLRF   34
+04C7:  MOVLW  07
+04C8:  MOVWF  1F
+....................    setup_timer_1(T1_INTERNAL|T1_DIV_BY_8);      //524 ms overflow 
+*
+04D3:  MOVLW  B5
+04D4:  MOVWF  10
+....................    setup_timer_2(T2_DIV_BY_1,99,1);      //100 us overflow, 100 us interrupt 
+04D5:  MOVLW  00
+04D6:  MOVWF  78
+04D7:  IORLW  04
+04D8:  MOVWF  12
+04D9:  MOVLW  63
+04DA:  BSF    03.5
+04DB:  MOVWF  12
+....................    setup_ccp1(CCP_PWM); 
+04DC:  BCF    06.3
+04DD:  BCF    03.5
+04DE:  BCF    06.3
+04DF:  MOVLW  0C
+04E0:  MOVWF  17
+....................    set_pwm1_duty((int16)0); 
+04E1:  CLRF   15
+04E2:  MOVF   17,W
+04E3:  ANDLW  CF
+04E4:  MOVWF  17
+....................    setup_comparator(NC_NC_NC_NC); 
+04E5:  MOVLW  07
+04E6:  MOVWF  1F
+04E7:  BSF    03.5
+04E8:  MOVF   05,W
+04E9:  MOVWF  05
+04EA:  MOVLW  03
+04EB:  MOVWF  77
+04EC:  DECFSZ 77,F
+04ED:  GOTO   4EC
+04EE:  BCF    03.5
+04EF:  MOVF   1F,W
+04F0:  BCF    0C.6
+....................    enable_interrupts(INT_TIMER1); 
+04F1:  BSF    03.5
+04F2:  BSF    0C.0
+....................    disable_interrupts(GLOBAL); 
+04F3:  BCF    03.5
+04F4:  BCF    0B.6
+04F5:  BCF    0B.7
+04F6:  BTFSC  0B.7
+04F7:  GOTO   4F5
+....................    delay_ms(100); 
+04F8:  MOVLW  64
+04F9:  MOVWF  40
+04FA:  CALL   0DA
+....................    lcd_init(); 
+04FB:  GOTO   13F
+....................    delay_ms(100); 
+04FC:  MOVLW  64
+04FD:  MOVWF  40
+04FE:  CALL   0DA
+....................    display_initial(); 
+04FF:  GOTO   1A3
+....................    delay_ms(2000); 
+0500:  MOVLW  08
+0501:  MOVWF  36
+0502:  MOVLW  FA
+0503:  MOVWF  40
+0504:  CALL   0DA
+0505:  DECFSZ 36,F
+0506:  GOTO   502
+....................    lcd_cls(); 
+0507:  GOTO   1C1
+....................    set_tris_a(0b00001111); 
+0508:  MOVLW  0F
+0509:  TRIS   5
+....................    output_a(0); 
+050A:  BSF    03.5
+050B:  CLRF   05
+050C:  BCF    03.5
+050D:  CLRF   05
+....................    display(); 
+050E:  CALL   1F4
+....................    while(TRUE) 
+....................    { 
+....................       keyb();   
+050F:  GOTO   39A
+....................       control(); 
+0510:  GOTO   426
+....................    } 
+0511:  GOTO   50F
+....................  
+.................... } 
+.................... void display_initial(void) 
+.................... { 
+0512:  SLEEP
+....................    lcd_gotoxy(1,1); 
+*
+01A3:  MOVLW  01
+01A4:  MOVWF  40
+01A5:  MOVWF  41
+01A6:  CALL   16C
+....................    lcd_putc("FOTOBIOMODULADOR"); 
+01A7:  CLRF   36
+01A8:  MOVF   36,W
+01A9:  CALL   039
+01AA:  IORLW  00
+01AB:  BTFSC  03.2
+01AC:  GOTO   1B1
+01AD:  INCF   36,F
+01AE:  MOVWF  3F
+01AF:  CALL   17E
+01B0:  GOTO   1A8
+....................    lcd_gotoxy(1,2); 
+01B1:  MOVLW  01
+01B2:  MOVWF  40
+01B3:  MOVLW  02
+01B4:  MOVWF  41
+01B5:  CALL   16C
+....................    lcd_putc("  VERSION 1.0   "); 
+01B6:  CLRF   36
+01B7:  MOVF   36,W
+01B8:  CALL   04E
+01B9:  IORLW  00
+01BA:  BTFSC  03.2
+01BB:  GOTO   1C0
+01BC:  INCF   36,F
+01BD:  MOVWF  3F
+01BE:  CALL   17E
+01BF:  GOTO   1B7
+.................... } 
+01C0:  GOTO   500 (RETURN)
+.................... void keyb(void) 
+.................... {  
+....................    if(input(SELEC)==1) 
+*
+039A:  BSF    03.5
+039B:  BSF    05.3
+039C:  BCF    03.5
+039D:  BTFSS  05.3
+039E:  GOTO   3B3
+....................    { 
+....................      param=param+1; 
+039F:  MOVLW  01
+03A0:  ADDWF  2B,F
+....................      if (param>1)param=0; 
+03A1:  BTFSC  2B.7
+03A2:  GOTO   3A7
+03A3:  MOVF   2B,W
+03A4:  SUBLW  01
+03A5:  BTFSS  03.0
+03A6:  CLRF   2B
+....................      display(); 
+03A7:  CALL   1F4
+....................      delay_ms(10); 
+03A8:  MOVLW  0A
+03A9:  MOVWF  40
+03AA:  CALL   0DA
+....................      while(input(SELEC)==1); 
+03AB:  BSF    03.5
+03AC:  BSF    05.3
+03AD:  BCF    03.5
+03AE:  BTFSC  05.3
+03AF:  GOTO   3AB
+....................      delay_ms(10); 
+03B0:  MOVLW  0A
+03B1:  MOVWF  40
+03B2:  CALL   0DA
+....................    } 
+....................     
+....................    if(input(ON_OFF)==1) 
+03B3:  BSF    03.5
+03B4:  BSF    05.2
+03B5:  BCF    03.5
+03B6:  BTFSS  05.2
+03B7:  GOTO   3D7
+....................    { 
+....................       f_on=!f_on; 
+03B8:  MOVLW  01
+03B9:  XORWF  2D,F
+....................       if(f_on==0) 
+03BA:  BTFSC  2D.0
+03BB:  GOTO   3C1
+....................       { 
+....................          disable_interrupts(GLOBAL); 
+03BC:  BCF    0B.6
+03BD:  BCF    0B.7
+03BE:  BTFSC  0B.7
+03BF:  GOTO   3BD
+....................       } 
+....................       else 
+03C0:  GOTO   3C8
+....................       { 
+....................          enable_interrupts(GLOBAL); 
+03C1:  MOVLW  C0
+03C2:  IORWF  0B,F
+....................          set_pwm1_duty((int16)DUTYCICLE); 
+03C3:  MOVLW  4F
+03C4:  MOVWF  15
+03C5:  MOVF   17,W
+03C6:  ANDLW  CF
+03C7:  MOVWF  17
+....................       } 
+....................       delay_ms(10); 
+03C8:  MOVLW  0A
+03C9:  MOVWF  40
+03CA:  CALL   0DA
+....................       display(); 
+03CB:  CALL   1F4
+....................      delay_ms(10); 
+03CC:  MOVLW  0A
+03CD:  MOVWF  40
+03CE:  CALL   0DA
+....................      while(input(ON_OFF)==1); 
+03CF:  BSF    03.5
+03D0:  BSF    05.2
+03D1:  BCF    03.5
+03D2:  BTFSC  05.2
+03D3:  GOTO   3CF
+....................      delay_ms(10); 
+03D4:  MOVLW  0A
+03D5:  MOVWF  40
+03D6:  CALL   0DA
+....................    } 
+....................     
+....................    if(input(UP)==1) 
+03D7:  BSF    03.5
+03D8:  BSF    05.0
+03D9:  BCF    03.5
+03DA:  BTFSS  05.0
+03DB:  GOTO   404
+....................    { 
+....................       if(param==0) 
+03DC:  MOVF   2B,F
+03DD:  BTFSS  03.2
+03DE:  GOTO   3E9
+....................       { 
+....................          freq++; 
+03DF:  INCF   2C,F
+....................          if(freq>FMAX)freq=FMAX; 
+03E0:  BTFSC  2C.7
+03E1:  GOTO   3E8
+03E2:  MOVF   2C,W
+03E3:  SUBLW  04
+03E4:  BTFSC  03.0
+03E5:  GOTO   3E8
+03E6:  MOVLW  04
+03E7:  MOVWF  2C
+....................       } 
+....................       else 
+03E8:  GOTO   3F8
+....................       { 
+....................          tiempo++; 
+03E9:  INCF   28,F
+03EA:  BTFSC  03.2
+03EB:  INCF   29,F
+....................          if(tiempo>TMAX)tiempo=TMAX;     
+03EC:  BTFSC  29.7
+03ED:  GOTO   3F8
+03EE:  MOVF   29,F
+03EF:  BTFSS  03.2
+03F0:  GOTO   3F5
+03F1:  MOVF   28,W
+03F2:  SUBLW  F0
+03F3:  BTFSC  03.0
+03F4:  GOTO   3F8
+03F5:  CLRF   29
+03F6:  MOVLW  F0
+03F7:  MOVWF  28
+....................       } 
+....................      display(); 
+03F8:  CALL   1F4
+....................      delay_ms(10); 
+03F9:  MOVLW  0A
+03FA:  MOVWF  40
+03FB:  CALL   0DA
+....................      while(input(UP)==1); 
+03FC:  BSF    03.5
+03FD:  BSF    05.0
+03FE:  BCF    03.5
+03FF:  BTFSC  05.0
+0400:  GOTO   3FC
+....................      delay_ms(10); 
+0401:  MOVLW  0A
+0402:  MOVWF  40
+0403:  CALL   0DA
+....................    } 
+....................    if(input(DN)==1) 
+0404:  BSF    03.5
+0405:  BSF    05.1
+0406:  BCF    03.5
+0407:  BTFSS  05.1
+0408:  GOTO   425
+....................    { 
+....................       if(param==0) 
+0409:  MOVF   2B,F
+040A:  BTFSS  03.2
+040B:  GOTO   411
+....................       { 
+....................          freq--; 
+040C:  DECF   2C,F
+....................          if(freq<0)freq=0; 
+040D:  BTFSS  2C.7
+040E:  GOTO   410
+040F:  CLRF   2C
+....................       } 
+....................       else 
+0410:  GOTO   419
+....................       { 
+....................          tiempo--; 
+0411:  MOVF   28,W
+0412:  BTFSC  03.2
+0413:  DECF   29,F
+0414:  DECF   28,F
+....................          if(tiempo<0)tiempo=0;     
+0415:  BTFSS  29.7
+0416:  GOTO   419
+0417:  CLRF   29
+0418:  CLRF   28
+....................       } 
+....................      display(); 
+0419:  CALL   1F4
+....................      delay_ms(10); 
+041A:  MOVLW  0A
+041B:  MOVWF  40
+041C:  CALL   0DA
+....................      while(input(DN)==1); 
+041D:  BSF    03.5
+041E:  BSF    05.1
+041F:  BCF    03.5
+0420:  BTFSC  05.1
+0421:  GOTO   41D
+....................      delay_ms(10); 
+0422:  MOVLW  0A
+0423:  MOVWF  40
+0424:  CALL   0DA
+....................    } 
+.................... } 
+0425:  GOTO   510 (RETURN)
+.................... void display(void) 
+.................... { 
+....................    lcd_gotoxy(1,1); 
+*
+01F4:  MOVLW  01
+01F5:  MOVWF  40
+01F6:  MOVWF  41
+01F7:  CALL   16C
+....................    printf(lcd_putc,"FREQ:%03u",frecuencia[freq]); 
+01F8:  MOVLW  2E
+01F9:  ADDWF  2C,W
+01FA:  MOVWF  04
+01FB:  BCF    03.7
+01FC:  MOVF   00,W
+01FD:  MOVWF  36
+01FE:  CLRF   37
+01FF:  MOVF   37,W
+0200:  CALL   063
+0201:  INCF   37,F
+0202:  MOVWF  77
+0203:  MOVF   77,W
+0204:  MOVWF  3F
+0205:  CALL   17E
+0206:  MOVLW  05
+0207:  SUBWF  37,W
+0208:  BTFSS  03.2
+0209:  GOTO   1FF
+020A:  MOVF   36,W
+020B:  MOVWF  37
+020C:  MOVLW  03
+020D:  MOVWF  38
+....................    lcd_gotoxy(10,1); 
+*
+0241:  MOVLW  0A
+0242:  MOVWF  40
+0243:  MOVLW  01
+0244:  MOVWF  41
+0245:  CALL   16C
+....................    if(f_on==0)lcd_putc("OFF"); 
+0246:  BTFSC  2D.0
+0247:  GOTO   253
+0248:  CLRF   36
+0249:  MOVF   36,W
+024A:  CALL   071
+024B:  IORLW  00
+024C:  BTFSC  03.2
+024D:  GOTO   252
+024E:  INCF   36,F
+024F:  MOVWF  3F
+0250:  CALL   17E
+0251:  GOTO   249
+....................    else lcd_putc(" ON"); 
+0252:  GOTO   25D
+0253:  CLRF   36
+0254:  MOVF   36,W
+0255:  CALL   079
+0256:  IORLW  00
+0257:  BTFSC  03.2
+0258:  GOTO   25D
+0259:  INCF   36,F
+025A:  MOVWF  3F
+025B:  CALL   17E
+025C:  GOTO   254
+....................    lcd_gotoxy(1,2); 
+025D:  MOVLW  01
+025E:  MOVWF  40
+025F:  MOVLW  02
+0260:  MOVWF  41
+0261:  CALL   16C
+....................    printf(lcd_putc,"TIME:%03ld",tiempo); 
+0262:  CLRF   36
+0263:  MOVF   36,W
+0264:  CALL   081
+0265:  INCF   36,F
+0266:  MOVWF  77
+0267:  MOVF   77,W
+0268:  MOVWF  3F
+0269:  CALL   17E
+026A:  MOVLW  05
+026B:  SUBWF  36,W
+026C:  BTFSS  03.2
+026D:  GOTO   263
+026E:  MOVLW  0B
+026F:  MOVWF  04
+0270:  MOVF   29,W
+0271:  MOVWF  37
+0272:  MOVF   28,W
+0273:  MOVWF  36
+....................    lcd_gotoxy(10,2); 
+*
+02F3:  MOVLW  0A
+02F4:  MOVWF  40
+02F5:  MOVLW  02
+02F6:  MOVWF  41
+02F7:  CALL   16C
+....................    printf(lcd_putc,"T:%03d",segundos); 
+02F8:  MOVLW  54
+02F9:  MOVWF  3F
+02FA:  CALL   17E
+02FB:  MOVLW  3A
+02FC:  MOVWF  3F
+02FD:  CALL   17E
+02FE:  MOVF   2A,W
+02FF:  MOVWF  36
+0300:  MOVLW  03
+0301:  MOVWF  37
+....................    if(param==0) 
+*
+0358:  MOVF   2B,F
+0359:  BTFSS  03.2
+035A:  GOTO   37A
+....................    { 
+....................       lcd_gotoxy(9,1); 
+035B:  MOVLW  09
+035C:  MOVWF  40
+035D:  MOVLW  01
+035E:  MOVWF  41
+035F:  CALL   16C
+....................       lcd_putc("<"); 
+0360:  CLRF   36
+0361:  MOVF   36,W
+0362:  CALL   090
+0363:  IORLW  00
+0364:  BTFSC  03.2
+0365:  GOTO   36A
+0366:  INCF   36,F
+0367:  MOVWF  3F
+0368:  CALL   17E
+0369:  GOTO   361
+....................       lcd_gotoxy(9,2); 
+036A:  MOVLW  09
+036B:  MOVWF  40
+036C:  MOVLW  02
+036D:  MOVWF  41
+036E:  CALL   16C
+....................       lcd_putc(" "); 
+036F:  CLRF   36
+0370:  MOVF   36,W
+0371:  CALL   096
+0372:  IORLW  00
+0373:  BTFSC  03.2
+0374:  GOTO   379
+0375:  INCF   36,F
+0376:  MOVWF  3F
+0377:  CALL   17E
+0378:  GOTO   370
+....................    } 
+....................    else 
+0379:  GOTO   398
+....................    { 
+....................       lcd_gotoxy(9,2); 
+037A:  MOVLW  09
+037B:  MOVWF  40
+037C:  MOVLW  02
+037D:  MOVWF  41
+037E:  CALL   16C
+....................       lcd_putc("<"); 
+037F:  CLRF   36
+0380:  MOVF   36,W
+0381:  CALL   090
+0382:  IORLW  00
+0383:  BTFSC  03.2
+0384:  GOTO   389
+0385:  INCF   36,F
+0386:  MOVWF  3F
+0387:  CALL   17E
+0388:  GOTO   380
+....................       lcd_gotoxy(9,1); 
+0389:  MOVLW  09
+038A:  MOVWF  40
+038B:  MOVLW  01
+038C:  MOVWF  41
+038D:  CALL   16C
+....................       lcd_putc(" "); 
+038E:  CLRF   36
+038F:  MOVF   36,W
+0390:  CALL   096
+0391:  IORLW  00
+0392:  BTFSC  03.2
+0393:  GOTO   398
+0394:  INCF   36,F
+0395:  MOVWF  3F
+0396:  CALL   17E
+0397:  GOTO   38F
+....................    } 
+....................    f_display=0; 
+0398:  BCF    2D.1
+.................... } 
+0399:  RETURN
+....................  
+.................... void lcd_cls(void) 
+.................... { 
+....................    lcd_gotoxy(1,1); 
+*
+01C1:  MOVLW  01
+01C2:  MOVWF  40
+01C3:  MOVWF  41
+01C4:  CALL   16C
+....................    lcd_putc("                    "); 
+01C5:  CLRF   36
+01C6:  MOVF   36,W
+01C7:  CALL   09C
+01C8:  IORLW  00
+01C9:  BTFSC  03.2
+01CA:  GOTO   1CF
+01CB:  INCF   36,F
+01CC:  MOVWF  3F
+01CD:  CALL   17E
+01CE:  GOTO   1C6
+....................    lcd_gotoxy(1,2); 
+01CF:  MOVLW  01
+01D0:  MOVWF  40
+01D1:  MOVLW  02
+01D2:  MOVWF  41
+01D3:  CALL   16C
+....................    lcd_putc("                    "); 
+01D4:  CLRF   36
+01D5:  MOVF   36,W
+01D6:  CALL   09C
+01D7:  IORLW  00
+01D8:  BTFSC  03.2
+01D9:  GOTO   1DE
+01DA:  INCF   36,F
+01DB:  MOVWF  3F
+01DC:  CALL   17E
+01DD:  GOTO   1D5
+.................... } 
+01DE:  GOTO   508 (RETURN)
+....................  
+.................... void control(void) 
+.................... { 
+....................    if(f_on==0) 
+*
+0426:  BTFSC  2D.0
+0427:  GOTO   439
+....................    { 
+....................       disable_interrupts(GLOBAL); 
+0428:  BCF    0B.6
+0429:  BCF    0B.7
+042A:  BTFSC  0B.7
+042B:  GOTO   429
+....................       set_pwm1_duty((int16)0); 
+042C:  CLRF   15
+042D:  MOVF   17,W
+042E:  ANDLW  CF
+042F:  MOVWF  17
+....................       output_low(PWM);  
+0430:  BSF    03.5
+0431:  BCF    06.3
+0432:  BCF    03.5
+0433:  BCF    06.3
+....................       output_low(OSC); 
+0434:  BSF    03.5
+0435:  BCF    06.2
+0436:  BCF    03.5
+0437:  BCF    06.2
+....................    } 
+....................    else 
+0438:  GOTO   49B
+....................    { 
+....................       enable_interrupts(GLOBAL); 
+0439:  MOVLW  C0
+043A:  IORWF  0B,F
+....................       gen_pulse(); 
+....................    } 
+....................    delay_ms(1); 
+*
+049B:  MOVLW  01
+049C:  MOVWF  40
+049D:  CALL   0DA
+....................    miliseg++; 
+049E:  INCF   34,F
+049F:  BTFSC  03.2
+04A0:  INCF   35,F
+....................    if(f_display==1)display(); 
+04A1:  BTFSC  2D.1
+04A2:  CALL   1F4
+....................    if(f_reset_timer==1) 
+04A3:  BTFSS  2D.2
+04A4:  GOTO   4A8
+....................    { 
+....................       display(); 
+04A5:  CALL   1F4
+....................       f_reset_timer=0; 
+04A6:  BCF    2D.2
+....................       segundos=0; 
+04A7:  CLRF   2A
+....................    } 
+....................    if (f_buzzer==1) 
+04A8:  BTFSS  2D.3
+04A9:  GOTO   4AF
+....................    { 
+....................       output_high(BUZZER); 
+04AA:  BSF    03.5
+04AB:  BCF    05.7
+04AC:  BCF    03.5
+04AD:  BSF    05.7
+....................    } 
+....................    else 
+04AE:  GOTO   4B3
+....................    { 
+....................       output_low(BUZZER); 
+04AF:  BSF    03.5
+04B0:  BCF    05.7
+04B1:  BCF    03.5
+04B2:  BCF    05.7
+....................    } 
+....................      
+.................... } 
+04B3:  GOTO   511 (RETURN)
+.................... void gen_pulse(void) 
+.................... { 
+....................    switch(frecuencia[freq]) 
+....................    { 
+*
+043B:  MOVLW  2E
+043C:  ADDWF  2C,W
+043D:  MOVWF  04
+043E:  BCF    03.7
+043F:  MOVF   00,W
+0440:  XORLW  05
+0441:  BTFSC  03.2
+0442:  GOTO   450
+0443:  XORLW  0F
+0444:  BTFSC  03.2
+0445:  GOTO   45F
+0446:  XORLW  38
+0447:  BTFSC  03.2
+0448:  GOTO   46E
+0449:  XORLW  56
+044A:  BTFSC  03.2
+044B:  GOTO   47D
+044C:  XORLW  EA
+044D:  BTFSC  03.2
+044E:  GOTO   48C
+044F:  GOTO   49B
+....................          case 5: 
+....................                 output_high(OSC); 
+0450:  BSF    03.5
+0451:  BCF    06.2
+0452:  BCF    03.5
+0453:  BSF    06.2
+....................                 delay_ms(100); 
+0454:  MOVLW  64
+0455:  MOVWF  40
+0456:  CALL   0DA
+....................                 output_low(OSC); 
+0457:  BSF    03.5
+0458:  BCF    06.2
+0459:  BCF    03.5
+045A:  BCF    06.2
+....................                 delay_ms(100); 
+045B:  MOVLW  64
+045C:  MOVWF  40
+045D:  CALL   0DA
+....................                 break; 
+045E:  GOTO   49B
+....................          case 10: 
+....................                 output_high(OSC); 
+045F:  BSF    03.5
+0460:  BCF    06.2
+0461:  BCF    03.5
+0462:  BSF    06.2
+....................                 delay_ms(50); 
+0463:  MOVLW  32
+0464:  MOVWF  40
+0465:  CALL   0DA
+....................                 output_low(OSC); 
+0466:  BSF    03.5
+0467:  BCF    06.2
+0468:  BCF    03.5
+0469:  BCF    06.2
+....................                 delay_ms(50); 
+046A:  MOVLW  32
+046B:  MOVWF  40
+046C:  CALL   0DA
+....................                 break; 
+046D:  GOTO   49B
+....................          case 50: 
+....................                 output_high(OSC); 
+046E:  BSF    03.5
+046F:  BCF    06.2
+0470:  BCF    03.5
+0471:  BSF    06.2
+....................                 delay_ms(10); 
+0472:  MOVLW  0A
+0473:  MOVWF  40
+0474:  CALL   0DA
+....................                 output_low(OSC); 
+0475:  BSF    03.5
+0476:  BCF    06.2
+0477:  BCF    03.5
+0478:  BCF    06.2
+....................                 delay_ms(10); 
+0479:  MOVLW  0A
+047A:  MOVWF  40
+047B:  CALL   0DA
+....................                 break; 
+047C:  GOTO   49B
+....................         case 100: 
+....................                 output_high(OSC); 
+047D:  BSF    03.5
+047E:  BCF    06.2
+047F:  BCF    03.5
+0480:  BSF    06.2
+....................                 delay_ms(5); 
+0481:  MOVLW  05
+0482:  MOVWF  40
+0483:  CALL   0DA
+....................                 output_low(OSC); 
+0484:  BSF    03.5
+0485:  BCF    06.2
+0486:  BCF    03.5
+0487:  BCF    06.2
+....................                 delay_ms(5); 
+0488:  MOVLW  05
+0489:  MOVWF  40
+048A:  CALL   0DA
+....................                 break; 
+048B:  GOTO   49B
+....................        case 142: 
+....................                 output_high(OSC); 
+048C:  BSF    03.5
+048D:  BCF    06.2
+048E:  BCF    03.5
+048F:  BSF    06.2
+....................                 delay_ms(3); 
+0490:  MOVLW  03
+0491:  MOVWF  40
+0492:  CALL   0DA
+....................                 output_low(OSC); 
+0493:  BSF    03.5
+0494:  BCF    06.2
+0495:  BCF    03.5
+0496:  BCF    06.2
+....................                 delay_ms(3); 
+0497:  MOVLW  03
+0498:  MOVWF  40
+0499:  CALL   0DA
+....................                 break; 
+049A:  GOTO   49B
+....................    } 
+.................... } 
+
+Configuration Fuses:
+   Word  1: 3F50   NOWDT PUT INTRC_IO NOMCLR BROWNOUT NOLVP NOCPD NOPROTECT

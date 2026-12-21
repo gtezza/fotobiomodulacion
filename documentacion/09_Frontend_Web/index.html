@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FotoBioPremium — Gestión de Pacientes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/fotobio.css" />
+</head>
+
+<body>
+
+  <!-- ===== OVERLAY MÓVIL ===== -->
+  <div class="sidebar-overlay" onclick="cerrarSidebarMovil()"></div>
+
+  <!-- ===== APP SHELL ===== -->
+  <div class="app-shell">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🌿</div>
+        <div>
+          <div class="brand-name">FotoBio</div>
+          <div class="brand-sub">Premium</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Principal</div>
+        <div class="nav-item active" data-seccion="dashboard" onclick="navegar('dashboard')">
+          <span class="nav-icon">📊</span> Panel Principal
+        </div>
+
+        <div class="nav-label">Clínica</div>
+        <div class="nav-item" data-seccion="pacientes" onclick="navegar('pacientes')">
+          <span class="nav-icon">👤</span> Pacientes
+        </div>
+        <div class="nav-item" data-seccion="visitas" onclick="navegar('visitas')">
+          <span class="nav-icon">🩺</span> Visitas
+        </div>
+        <div class="nav-item" data-seccion="diagnosticos" onclick="navegar('diagnosticos')">
+          <span class="nav-icon">🏷️</span> Diagnósticos
+        </div>
+
+        <div class="nav-label">Instrumental</div>
+        <div class="nav-item" data-seccion="fotobio" onclick="navegar('fotobio')">
+          <span class="nav-icon">⚡</span> Fotobiomodulación
+        </div>
+
+        <div class="nav-label">Agenda</div>
+        <div class="nav-item" data-seccion="turnos" onclick="navegar('turnos')">
+          <span class="nav-icon">📅</span> Agenda de Turnos
+        </div>
+        <div class="nav-item" data-seccion="asistencia" onclick="navegar('asistencia')">
+          <span class="nav-icon">✅</span> Asistencia
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="text-muted" style="font-size:0.72rem;text-align:center">
+          FotoBioPremium v1.0
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== ÁREA PRINCIPAL ===== -->
+    <div class="main-area">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <button class="btn btn-icon btn-secondary btn-menu-toggle" onclick="toggleSidebar()">☰</button>
+        <span id="topbar-title" class="topbar-title">Panel Principal</span>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="btn-accion-principal" onclick="accionPrincipal()">
+            + Nuevo
+          </button>
+        </div>
+      </header>
+
+      <!-- Contenido dinámico -->
+      <main class="content-area">
+
+        <!-- ===================== DASHBOARD ===================== -->
+        <section id="sec-dashboard" class="seccion">
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">📅</div>
+              <div class="stat-label">Turnos pendientes hoy</div>
+              <div class="stat-value" id="stat-turnos-hoy">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">✅</div>
+              <div class="stat-label">Asistieron hoy</div>
+              <div class="stat-value" id="stat-asistieron">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">👥</div>
+              <div class="stat-label">Pacientes activos</div>
+              <div class="stat-value" id="stat-pacientes">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🩺</div>
+              <div class="stat-label">Visitas este mes</div>
+              <div class="stat-value" id="stat-visitas-mes">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📅 Turnos de hoy</span>
+              <button class="btn btn-secondary btn-sm" onclick="navegar('turnos')">Ver agenda completa →</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Paciente</th>
+                    <th>DNI</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-turnos-body">
+                  <tr>
+                    <td colspan="5" style="text-align:center;padding:24px">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== PACIENTES ===================== -->
+        <section id="sec-pacientes" class="seccion" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">👤 Listado de Pacientes</span>
+              <div class="search-box">
+                <span class="icon-search">🔍</span>
+                <input type="text" id="busq-pacientes" class="form-control"
+                  placeholder="Buscar por nombre, apellido o DNI..." />
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="nuevoPaciente()">+ Nuevo Paciente</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Apellido, Nombre</th>
+                    <th>DNI</th>
+                    <th>Teléfono</th>
+                    <th>Obra Social</th>
+                    <th>Fecha Nac.</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="pac-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align:center;padding:24px">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== TURNOS ===================== -->
+        <section id="sec-turnos" class="seccion" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📅 Agenda de Turnos</span>
+              <div class="flex-row">
+                <label class="form-label" style="margin:0;white-space:nowrap">Fecha:</label>
+                <input type="date" id="turnos-fecha" class="form-control" style="width:160px" />
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="abrirModalTurno()">+ Nuevo Turno</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Paciente</th>
+                    <th>DNI</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="turnos-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align:center;padding:24px">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== ASISTENCIA ===================== -->
+        <section id="sec-asistencia" class="seccion" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">✅ Control de Asistencia</span>
+              <div class="flex-row">
+                <label class="form-label" style="margin:0;white-space:nowrap">Fecha:</label>
+                <input type="date" id="asist-fecha" class="form-control" style="width:160px" />
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Paciente</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                    <th>Registrar</th>
+                  </tr>
+                </thead>
+                <tbody id="asist-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align:center;padding:24px">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== DIAGNÓSTICOS ===================== -->
+        <section id="sec-diagnosticos" class="seccion" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🏷️ Tabla de Diagnósticos</span>
+              <div class="search-box">
+                <span class="icon-search">🔍</span>
+                <input type="text" id="busq-diagnosticos" class="form-control" placeholder="Buscar diagnóstico..." />
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="nuevoDiagnostico()">+ Nuevo</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="diag-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align:center;padding:24px">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VISITAS ===================== -->
+        <section id="sec-visitas" class="seccion" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🩺 Registro de Visitas</span>
+              <button class="btn btn-primary btn-sm" onclick="abrirModalVisita()">+ Registrar Visita</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Paciente</th>
+                    <th>Diagnóstico</th>
+                    <th>Comentario</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="vis-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align:center;padding:24px">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== FOTOBIOMODULACIÓN (ESP32) ===================== -->
+        <section id="sec-fotobio" class="seccion" style="display:none">
+          <div class="fotobio-panel">
+
+            <!-- 1. OSCILOSCOPIO DIGITAL DE LÍNEA ÚNICA (COMPACTO Y MODERNO) -->
+            <div class="scope-chassis">
+              <div class="scope-top-bar">
+                <div class="scope-brand">
+                  <span style="font-size:1.05rem">⚡</span>
+                  <span class="scope-title">Osciloscopio Digital · Salida PWM Única</span>
+                </div>
+                <div class="scope-telemetry">
+                  <div class="telemetry-tag">EMISOR: <span id="scope-color-badge">Rojo</span></div>
+                  <div class="telemetry-tag">FRECUENCIA: <span id="display-freq-readout">20 c/s</span></div>
+                </div>
+              </div>
+
+              <div class="scope-viewport-container">
+                <!-- Conector/Terminal de Salida Única (Representa el Pin 4 del circuito) -->
+                <div class="scope-single-input-node color-rojo" id="scope-single-node">
+                  <div class="single-node-wire"></div>
+                  <div class="single-node-tag" id="scope-single-ch-tag">C</div>
+                  <span class="single-node-sub" id="scope-single-ch-sub">ROJO</span>
+                  <div class="single-node-jack" title="Salida PWM única hacia etapa de potencia"></div>
+                </div>
+
+                <!-- Pantalla de trazado Canvas (Traza de Línea Única) -->
+                <div class="scope-canvas-wrap">
+                  <div class="scope-overlay-badge">
+                    <span class="pulse-dot"></span>
+                    <span id="scope-stream-indicator">TRAZA EN VIVO · CANAL PWM</span>
+                  </div>
+                  <canvas id="scope-canvas"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. CABINA DE CONTROL: PALANCAS TIPO AVIÓN Y EMISORES -->
+            <div class="controls-cockpit">
+
+              <!-- Palanca 1: Frecuencia (5, 10, 20, 50, 100, 142 c/s) -->
+              <div class="cockpit-card">
+                <div class="card-avionics-header">
+                  <span class="card-avionics-title">🎚️ Selector de Frecuencia</span>
+                  <div class="flex-row" style="gap:6px">
+                    <button class="btn btn-sm btn-secondary" title="Bajar frecuencia"
+                      onclick="FotobioController.cambiarPasoFrecuencia(-1)">▼</button>
+                    <button class="btn btn-sm btn-secondary" title="Subir frecuencia"
+                      onclick="FotobioController.cambiarPasoFrecuencia(1)">▲</button>
+                    <span class="badge badge-blue">Puntos Fijos c/s</span>
+                  </div>
+                </div>
+                <div class="throttle-assembly">
+                  <div class="throttle-track" id="track-frecuencia"
+                    title="Arrastre vertical para ajustar la palanca de frecuencia (o use la rueda del mouse)">
+                    <div class="throttle-slot"></div>
+                    <div class="throttle-grip" id="grip-frecuencia">
+                      <div class="grip-indicator-light"></div>
+                      <div class="grip-ribs">
+                        <div class="grip-rib"></div>
+                        <div class="grip-rib"></div>
+                        <div class="grip-rib"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="throttle-scale" id="scale-frecuencia">
+                    <div class="scale-mark" data-freq="5" onclick="FotobioController.setFrecuencia(5)">
+                      <div class="notch-line"></div>
+                      <div class="scale-label"><span>5</span> <span class="scale-unit">c/s</span></div>
+                    </div>
+                    <div class="scale-mark" data-freq="10" onclick="FotobioController.setFrecuencia(10)">
+                      <div class="notch-line"></div>
+                      <div class="scale-label"><span>10</span> <span class="scale-unit">c/s</span></div>
+                    </div>
+                    <div class="scale-mark active" data-freq="20" onclick="FotobioController.setFrecuencia(20)">
+                      <div class="notch-line"></div>
+                      <div class="scale-label"><span>20</span> <span class="scale-unit">c/s</span></div>
+                    </div>
+                    <div class="scale-mark" data-freq="50" onclick="FotobioController.setFrecuencia(50)">
+                      <div class="notch-line"></div>
+                      <div class="scale-label"><span>50</span> <span class="scale-unit">c/s</span></div>
+                    </div>
+                    <div class="scale-mark" data-freq="100" onclick="FotobioController.setFrecuencia(100)">
+                      <div class="notch-line"></div>
+                      <div class="scale-label"><span>100</span> <span class="scale-unit">c/s</span></div>
+                    </div>
+                    <div class="scale-mark" data-freq="142" onclick="FotobioController.setFrecuencia(142)">
+                      <div class="notch-line"></div>
+                      <div class="scale-label"><span>142</span> <span class="scale-unit">c/s</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-muted" style="font-size:0.75rem">
+                  Puntos calibrados sin valores intermedios: 5, 10, 20, 50, 100 y 142 c/s (Hz).
+                </div>
+              </div>
+
+              <!-- Palanca 2: Tiempo (1 seg a 5 min / 300s) -->
+              <div class="cockpit-card">
+                <div class="card-avionics-header">
+                  <span class="card-avionics-title">⏱️ Selector de Tiempo</span>
+                  <div class="flex-row" style="gap:6px">
+                    <button class="btn btn-sm btn-secondary" title="Restar 10 segundos"
+                      onclick="FotobioController.cambiarPasoTiempo(-10)">-10s</button>
+                    <button class="btn btn-sm btn-secondary" title="Sumar 10 segundos"
+                      onclick="FotobioController.cambiarPasoTiempo(10)">+10s</button>
+                    <span class="badge badge-blue">1 seg a 5 min</span>
+                  </div>
+                </div>
+                <div class="time-digital-gauge">
+                  <div>
+                    <div style="font-size:0.7rem;color:var(--text-muted)">TIEMPO PROGRAMADO / RESTANTE</div>
+                    <div class="time-readout-main" id="display-tiempo-digital">01:00</div>
+                  </div>
+                  <div class="time-readout-sub" id="display-tiempo-seg">60 seg totales</div>
+                </div>
+                <div class="throttle-assembly">
+                  <div class="throttle-track" id="track-tiempo"
+                    title="Arrastre vertical para regular el tiempo de emisión (o use la rueda del mouse)">
+                    <div class="throttle-slot"></div>
+                    <div class="throttle-grip" id="grip-tiempo">
+                      <div class="grip-indicator-light" style="background:#38bdf8;box-shadow:0 0 6px #38bdf8"></div>
+                      <div class="grip-ribs">
+                        <div class="grip-rib"></div>
+                        <div class="grip-rib"></div>
+                        <div class="grip-rib"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="throttle-scale" id="scale-tiempo" style="justify-content:space-between">
+                    <div class="scale-mark" data-seg="1" onclick="FotobioController.setTiempoSegundos(1)">
+                      <div class="notch-line"></div><span>00:01 <span class="scale-unit">(1s)</span></span>
+                    </div>
+                    <div class="scale-mark active" data-seg="60" onclick="FotobioController.setTiempoSegundos(60)">
+                      <div class="notch-line"></div><span>01:00 <span class="scale-unit">(60s)</span></span>
+                    </div>
+                    <div class="scale-mark" data-seg="120" onclick="FotobioController.setTiempoSegundos(120)">
+                      <div class="notch-line"></div><span>02:00 <span class="scale-unit">(120s)</span></span>
+                    </div>
+                    <div class="scale-mark" data-seg="180" onclick="FotobioController.setTiempoSegundos(180)">
+                      <div class="notch-line"></div><span>03:00 <span class="scale-unit">(180s)</span></span>
+                    </div>
+                    <div class="scale-mark" data-seg="240" onclick="FotobioController.setTiempoSegundos(240)">
+                      <div class="notch-line"></div><span>04:00 <span class="scale-unit">(240s)</span></span>
+                    </div>
+                    <div class="scale-mark" data-seg="300" onclick="FotobioController.setTiempoSegundos(300)">
+                      <div class="notch-line"></div><span>05:00 <span class="scale-unit">(300s)</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-muted" style="font-size:0.75rem">
+                  Regulación de tiempo de exposición fototerapéutica (desconexión automática por parada).
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 3. SELECTOR DE COLORES DE LEDS (UNO POR VEZ) -->
+            <div class="cockpit-card">
+              <div class="card-avionics-header">
+                <span class="card-avionics-title">💡 Emisor Activo (Selección individual)</span>
+                <span class="text-muted" style="font-size:0.75rem">Un solo color activo por tratamiento</span>
+              </div>
+              <div class="led-selector-grid">
+                <div class="led-btn" data-color="IR" title="Canal A - Infrarrojo"
+                  onclick="FotobioController.setColorLed('IR')">
+                  <div class="led-emitter-lens"></div>
+                  <div class="led-name">IR (Infrarrojo)</div>
+                  <div class="led-wl">Canal A · 850 nm</div>
+                </div>
+                <div class="led-btn" data-color="Azul" title="Canal B - Azul"
+                  onclick="FotobioController.setColorLed('Azul')">
+                  <div class="led-emitter-lens"></div>
+                  <div class="led-name">Azul</div>
+                  <div class="led-wl">Canal B · 450 nm</div>
+                </div>
+                <div class="led-btn active" data-color="Rojo" title="Canal C - Rojo"
+                  onclick="FotobioController.setColorLed('Rojo')">
+                  <div class="led-emitter-lens"></div>
+                  <div class="led-name">Rojo</div>
+                  <div class="led-wl">Canal C · 660 nm</div>
+                </div>
+                <div class="led-btn" data-color="Verde" title="Canal D - Verde"
+                  onclick="FotobioController.setColorLed('Verde')">
+                  <div class="led-emitter-lens"></div>
+                  <div class="led-name">Verde</div>
+                  <div class="led-wl">Canal D · 530 nm</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. PULSADOR PRINCIPAL DE INICIO / PARADA -->
+            <div class="activation-dock">
+              <div class="activation-info">
+                <span class="status-label">Estado de Emisión del Equipo</span>
+                <div class="status-headline">
+                  <span class="status-pulse-ring" id="status-pulse-indicator"></span>
+                  <span id="status-headline-text">SISTEMA LISTO EN ESPERA</span>
+                </div>
+                <span class="text-muted" style="font-size:0.78rem">
+                  Al iniciar comenzará la emisión en el ESP32. Al finalizar el tiempo se enviará parada automática.
+                </span>
+              </div>
+              <div>
+                <button class="master-push-btn ready" id="master-start-btn"
+                  onclick="FotobioController.toggleTratamiento()">
+                  <span>▶</span> INICIAR TRATAMIENTO
+                </button>
+              </div>
+            </div>
+
+            <!-- 5. BARRA DE PROTOCOLO REST / ENLACE ESP32 -->
+            <div class="esp32-protocol-bar">
+              <div class="esp32-net-status">
+                <span>📶 Enlace REST ESP32:</span>
+                <span class="ip-badge" id="badge-esp32-ip">http://192.168.1.150/api/control</span>
+                <button class="btn btn-sm btn-secondary" id="btn-toggle-modo-esp32">Modo: Simulación / Mockup</button>
+              </div>
+              <div class="flex-row">
+                <span class="text-muted">IP ESP32:</span>
+                <input type="text" id="input-esp32-ip" class="form-control"
+                  style="width:130px;padding:3px 8px;font-size:0.75rem" value="192.168.1.150" />
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div><!-- /main-area -->
+  </div><!-- /app-shell -->
+
+
+  <!-- ============================================================
+     MODALES
+     ============================================================ -->
+
+  <!-- Modal: Paciente -->
+  <div id="modal-paciente" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="pac-modal-title" class="modal-title">Nuevo Paciente</span>
+        <button class="btn btn-icon btn-secondary" onclick="UI.cerrarModal('modal-paciente')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="pac-modal-id" />
+        <form id="form-paciente" autocomplete="off">
+          <div class="form-grid cols-2">
+            <div class="form-group">
+              <label class="form-label">DNI <span class="required">*</span></label>
+              <input type="text" name="dni" class="form-control" required placeholder="Ej: 30123456" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha de Nacimiento</label>
+              <input type="date" name="fecha_nacimiento" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nombre <span class="required">*</span></label>
+              <input type="text" name="nombre" class="form-control" required placeholder="Nombre/s" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Apellido <span class="required">*</span></label>
+              <input type="text" name="apellido" class="form-control" required placeholder="Apellido/s" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Teléfono</label>
+              <input type="tel" name="telefono" class="form-control" placeholder="+54 11 ..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" placeholder="correo@ejemplo.com" />
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Dirección</label>
+              <input type="text" name="direccion" class="form-control" placeholder="Calle, número, localidad" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Obra Social</label>
+              <input type="text" name="obra_social" class="form-control" placeholder="OSDE, IOMA, etc." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nº de Afiliado</label>
+              <input type="text" name="numero_afiliado" class="form-control" placeholder="Número de afiliación" />
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Antecedentes / Notas</label>
+              <textarea name="antecedentes" class="form-control" rows="3"
+                placeholder="Alergias, medicación habitual, antecedentes relevantes..."></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="UI.cerrarModal('modal-paciente')">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarPaciente()">💾 Guardar Paciente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Historial del Paciente -->
+  <div id="modal-historial" class="modal-backdrop">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <span id="hist-titulo" class="modal-title">Historial</span>
+        <button class="btn btn-icon btn-secondary" onclick="UI.cerrarModal('modal-historial')">✕</button>
+      </div>
+      <div class="modal-body" id="hist-body" style="max-height:60vh;overflow-y:auto">
+        Cargando...
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Turno -->
+  <div id="modal-turno" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="turno-modal-title" class="modal-title">Nuevo Turno</span>
+        <button class="btn btn-icon btn-secondary" onclick="UI.cerrarModal('modal-turno')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="turno-modal-id" />
+        <form id="form-turno" autocomplete="off">
+          <div class="form-grid" style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-group">
+              <label class="form-label">Paciente <span class="required">*</span></label>
+              <select id="turno-paciente" class="form-control">
+                <option value="">Seleccionar paciente...</option>
+              </select>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group">
+                <label class="form-label">Fecha y Hora <span class="required">*</span></label>
+                <input type="datetime-local" name="fecha_hora" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Duración (minutos)</label>
+                <input type="number" name="duracion_minutos" class="form-control" value="30" min="10" max="180" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Motivo de la consulta</label>
+              <input type="text" name="motivo" class="form-control" placeholder="Motivo / referencia breve..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estado</label>
+              <select name="estado" class="form-control">
+                <option value="Pendiente">Pendiente</option>
+                <option value="Asistió">Asistió</option>
+                <option value="Ausente">Ausente</option>
+                <option value="Cancelado">Cancelado</option>
+                <option value="Reprogramado">Reprogramado</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="UI.cerrarModal('modal-turno')">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarTurno()">💾 Guardar Turno</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Diagnóstico -->
+  <div id="modal-diagnostico" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="diag-modal-title" class="modal-title">Nuevo Diagnóstico</span>
+        <button class="btn btn-icon btn-secondary" onclick="UI.cerrarModal('modal-diagnostico')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="diag-modal-id" />
+        <form id="form-diagnostico" autocomplete="off">
+          <div class="form-grid" style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-grid cols-2">
+              <div class="form-group">
+                <label class="form-label">Código <span class="required">*</span></label>
+                <input type="text" name="codigo" class="form-control" required placeholder="Ej: FOT-01" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Categoría</label>
+                <input type="text" name="categoria" class="form-control" placeholder="Ej: Fotobiología" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nombre <span class="required">*</span></label>
+              <input type="text" name="nombre" class="form-control" required
+                placeholder="Denominación completa del diagnóstico" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Descripción</label>
+              <textarea name="descripcion" class="form-control" rows="3"
+                placeholder="Descripción clínica opcional..."></textarea>
+            </div>
+            <div class="form-group" style="flex-direction:row;align-items:center;gap:10px">
+              <input type="checkbox" id="diag-activo" name="activo" checked
+                style="width:16px;height:16px;cursor:pointer" />
+              <label for="diag-activo" class="form-label" style="margin:0;cursor:pointer">Diagnóstico activo</label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="UI.cerrarModal('modal-diagnostico')">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarDiagnostico()">💾 Guardar Diagnóstico</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Visita -->
+  <div id="modal-visita" class="modal-backdrop">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <span id="vis-modal-title" class="modal-title">Registrar Visita</span>
+        <button class="btn btn-icon btn-secondary" onclick="UI.cerrarModal('modal-visita')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="vis-modal-id" />
+        <form id="form-visita" autocomplete="off">
+          <div class="form-grid" style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-grid cols-2">
+              <div class="form-group">
+                <label class="form-label">Paciente <span class="required">*</span></label>
+                <select id="vis-paciente" class="form-control">
+                  <option value="">Seleccionar paciente...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Diagnóstico</label>
+                <select id="vis-diagnostico" class="form-control">
+                  <option value="">Sin diagnóstico</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group">
+                <label class="form-label">Fecha de Visita</label>
+                <input type="datetime-local" name="fecha_visita" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Próxima cita sugerida</label>
+                <input type="date" name="proxima_cita_sugerida" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Motivo de Consulta</label>
+              <input type="text" name="motivo_consulta" class="form-control"
+                placeholder="Breve descripción del motivo..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Comentario Clínico <span class="required">*</span></label>
+              <textarea name="comentario" class="form-control" rows="4" required
+                placeholder="Evolución, observaciones, estado del paciente durante la visita..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tratamiento Indicado</label>
+              <textarea name="tratamiento_indicado" class="form-control" rows="3"
+                placeholder="Indicaciones terapéuticas, medicación, fototerapia..."></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="UI.cerrarModal('modal-visita')">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarVisita()">💾 Guardar Visita</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/fotobio.js"></script>
+  <script>
+    // Acción del botón principal del topbar según la sección activa
+    function accionPrincipal() {
+      const sec = AppState.seccionActual;
+      if (sec === "pacientes") nuevoPaciente();
+      else if (sec === "turnos") abrirModalTurno();
+      else if (sec === "visitas") abrirModalVisita();
+      else if (sec === "diagnosticos") nuevoDiagnostico();
+      else if (sec === "fotobio") {
+        const btn = document.getElementById("master-start-btn");
+        if (btn) btn.click();
+      }
+    }
+  </script>
+  <script src="js/app.js"></script>
+
+</body>
+
+</html>

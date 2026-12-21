@@ -1,0 +1,138 @@
+004-005 @READ_PROGRAM_MEMORY8.P1
+015     CCP_1
+015     CCP_1_LOW
+016     CCP_1_HIGH
+01F.6   C1OUT
+01F.7   C2OUT
+020     @INTERRUPT_AREA
+021     @INTERRUPT_AREA
+022     @INTERRUPT_AREA
+023     @INTERRUPT_AREA
+024     @INTERRUPT_AREA
+025     @INTERRUPT_AREA
+026     @INTERRUPT_AREA
+027     @INTERRUPT_AREA
+028-029 tiempo
+02A     segundos
+02B     param
+02C     freq
+02D.0   f_on
+02D.1   f_display
+02D.2   f_reset_timer
+02D.3   f_buzzer
+02E-032 frecuencia
+033     div
+034-035 miliseg
+036     @PRINTF_D0_74.P1
+036-037 @PRINTF_LD_74.P2
+036     lcd_init.i
+036     MAIN.@SCRATCH1
+036     display_initial.@SCRATCH1
+036     keyb.@SCRATCH1
+036     display.@SCRATCH1
+036     lcd_cls.@SCRATCH1
+036     control.@SCRATCH1
+037     @PRINTF_U_74.P1
+037     @PRINTF_D0_74.P2
+037     lcd_init.@SCRATCH1
+037     display.@SCRATCH2
+038     @PRINTF_U_74.P1
+038     @PRINTF_LD_74.@SCRATCH1
+038     @PRINTF_D0_74.@SCRATCH1
+039     @PRINTF_LD_74.@SCRATCH2
+039     @PRINTF_D0_74.@SCRATCH2
+03A     @PRINTF_LD_74.@SCRATCH3
+03A     @PRINTF_D0_74.@SCRATCH3
+03B     @PRINTF_LD_74.@SCRATCH4
+03B     @PRINTF_D0_74.@SCRATCH4
+03C     @DIV88.P1
+03C     @PRINTF_LD_74.@SCRATCH5
+03D     @DIV88.P1
+03D     @PRINTF_LD_74.@SCRATCH6
+03E     @DIV88.@SCRATCH1
+03E     @PRINTF_LD_74.@SCRATCH7
+03F     lcd_putc.c
+040     @delay_ms1.P1
+040     lcd_gotoxy.x
+041     lcd_gotoxy.y
+042     lcd_gotoxy.address
+043     lcd_gotoxy.@SCRATCH1
+044     lcd_send_byte.address
+045     lcd_send_byte.n
+046     lcd_send_byte.@SCRATCH1
+047     lcd_send_nibble.nibble
+077     @SCRATCH
+078     @SCRATCH
+078     _RETURN_
+079     @SCRATCH
+07A     @SCRATCH
+09B-09C @READ_PROGRAM_MEMORY8.P1
+
+ROM Allocation:
+00DA  @delay_ms1
+0031  LCD_INIT_STRING
+00EF  lcd_send_nibble
+0118  lcd_send_byte
+013F  lcd_init
+016C  lcd_gotoxy
+017E  lcd_putc
+00B5  TIMER1_isr
+04B4  MAIN
+01A3  display_initial
+0039  @const97
+004E  @const98
+039A  keyb
+01F4  display
+0063  @const99
+01DF  @DIV88
+020E  @PRINTF_U_74
+0071  @const106
+0079  @const107
+0081  @const108
+0274  @PRINTF_LD_74
+0302  @PRINTF_D0_74
+0090  @const115
+0096  @const116
+01C1  lcd_cls
+009C  @const119
+0426  control
+043B  gen_pulse
+04B4  @cinit1
+04C9  @cinit2
+
+
+User Memory space: 
+
+User Memory space: 
+
+Project Directory:
+    C:\Documentos\fotomodulación\fotobiomodulador\fotobiomodulador\
+
+Project Files:
+    main.c                                                  [18-dic.-26 12:00  CRC=73A43B97]
+    main.h                                                  [20-sep.-26 11:32  CRC=030783B6]
+    ..\..\..\..\Program Files (x86)\PICC\devices\16F628A.h  [28-feb.-12 13:43  CRC=0C2CE1D5]
+    flex_lcd.c                                              [19-sep.-26 19:48  CRC=3D8C1ABF]
+
+Source signature=FDF0D6A0
+
+Units:
+    main (main)
+
+Compiler Settings:
+    Processor:      PIC16F628A
+    Pointer Size:   16
+    Opt Level:      9
+    Short,Int,Long: UNSIGNED: 1,8,16
+    Float,Double:   32,32
+
+Output Files:
+    Errors:      main.err
+    Ext Symbols: main.esym
+    INHX8:       main.hex
+    Symbols:     main.sym
+    List:        main.lst
+    Debug/COFF:  main.cof
+    Project:     main.PJT
+    Call Tree:   main.tre
+    Statistics:  main.STA
