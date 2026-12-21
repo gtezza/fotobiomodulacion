@@ -1,0 +1,11 @@
+# Archivos comprimidos .zip excluidos del repositorio
+*.zip
+
+# Carpetas y archivos locales excluidos (solo se sube "Curso de Fotobiomodulacion LED")
+/CCS_V4.130/
+/CURSO DE ELECTRONICA BASICA/
+/ID;Categoría;Componente;Descripción Técn.txt
+/📋 PROYECTO PBM-LED V2.docx
+
+# Imágenes .jpg dentro de FOTOBIOMODULADOR excluidas
+/Curso de Fotobiomodulacion LED/Curso de Fotobiomodulacion LED/FOTOBIOMODULADOR/*.jpg
